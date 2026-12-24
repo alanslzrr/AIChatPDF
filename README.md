@@ -1,53 +1,47 @@
+# AIChatPDF
 
+Streamlit application that answers questions about several PDF files. It is a learning exercise in retrieval-augmented generation (RAG) that follows the public tutorial [Chat with Multiple PDFs](https://youtu.be/dXxQ0LR-3Hg) by Alejandro AO; the original code is in [alejandro-ao/ask-multiple-pdfs](https://github.com/alejandro-ao/ask-multiple-pdfs).
 
-# MultiPDF Chat App
+**Technologies:** Python, Streamlit, LangChain, OpenAI API, FAISS, PyPDF2.
 
-[![Python Version](https://img.shields.io/badge/python-3.8%2B-blue.svg)](https://www.python.org/downloads/)
-[![OpenAI](https://img.shields.io/badge/OpenAI-API-green.svg)](https://openai.com/)
-[![Streamlit](https://img.shields.io/badge/Streamlit-App-FF4B4B.svg)](https://streamlit.io/)
-[![LangChain](https://img.shields.io/badge/LangChain-Framework-orange.svg)](https://github.com/hwchase17/langchain)
+## How it works
 
-## - **Introduction** *LLM - OpenAI - VectorDatabase* 
-The **MultiPDF Chat App** is a Python application designed for interacting with multiple PDF documents through a chat interface. It enables users to ask questions in natural language, and provides answers based on the content of the PDFs. The app leverages a language model for generating accurate responses to user queries. It is important to note that the application responds solely to questions pertinent to the loaded PDF documents.
+1. PyPDF2 extracts the text of all uploaded files and joins it into one string.
+2. `CharacterTextSplitter` divides the text at line breaks into chunks of up to 1,000 characters with an overlap of 200.
+3. `OpenAIEmbeddings` computes a vector for each chunk, and FAISS indexes the vectors in memory.
+4. For each question, `ConversationalRetrievalChain` retrieves the closest chunks and sends them to the chat model. Follow-up questions are first rewritten with the chat history.
+5. The interface shows the conversation, which is kept in the Streamlit session.
 
-## How It Works
-The application's operation is delineated in the steps below, facilitating the extraction of information and generation of responses:
+The diagram in `docs/` also comes from the tutorial. It shows Pinecone as the vector store, whereas the code uses FAISS.
 
-![MultiPDF Chat App Diagram](./docs/PDF-LangChain.jpg)
+## Getting started
 
-1. **PDF Loading:** The app initiates its process by reading multiple PDF documents and extracting their textual content.
-2. **Text Chunking:** The extracted text is then segmented into smaller chunks, enabling more effective processing.
-3. **Language Model Processing:** A language model is employed to create vector representations (embeddings) of the text chunks.
-4. **Similarity Matching:** Upon posing a question, the app conducts a comparison between the query and the text chunks to find the most semantically similar ones.
-5. **Response Generation:** The relevant chunks identified are then processed by the language model, which crafts a response based on the PDFs' content.
+Python 3.9 and an OpenAI API key are required. The dependencies are pinned to versions from 2023. The default model must be replaced before the application can answer; see [Limitations](#limitations).
 
-## Dependencies and Installation
-Follow these instructions to install the MultiPDF Chat App:
+```bash
+git clone https://github.com/alanslzrr/AIChatPDF.git
+cd AIChatPDF
+python3.9 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+echo "OPENAI_API_KEY=your_key" > .env
+streamlit run app.py
+```
 
-1. **Repository Cloning:** Clone the repository to your local machine using the appropriate Git command.
-2. **Dependencies Installation:** Install the required dependencies by executing the following command in your terminal:
-    ```
-    pip install -r requirements.txt
-    ```
-3. **API Key Configuration:** Acquire an API key from OpenAI and add it to the `.env` file within the project directory:
-    ```
-    OPENAI_API_KEY=your_secret_api_key
-    ```
+Upload the files in the sidebar, select **Process** and then write a question.
 
-## Usage
-To utilize the MultiPDF Chat App, adhere to the steps outlined below:
+## Limitations
 
-1. Confirm the installation of the necessary dependencies and the addition of the OpenAI API key to the `.env` file.
-2. Launch the application by running `app.py` through the Streamlit command-line interface with the following command:
-    ```
-    streamlit run app.py
-    ```
-3. Upon execution, the application will be accessible in your default web browser, presenting the user interface.
-4. Follow the instructions provided within the app to load multiple PDF documents.
-5. Utilize the chat interface to ask questions in natural language regarding the content of the loaded PDFs.
+- **Default model retired.** `ChatOpenAI()` in the pinned LangChain version requests `gpt-3.5-turbo`, which OpenAI [shut down on 23 October 2026](https://developers.openai.com/api/docs/deprecations). To obtain answers, a current model has to be set in `get_conversation_chain`, for example `ChatOpenAI(model_name="...", temperature=1)`. This LangChain version otherwise sends a temperature of 0.7, which current reasoning models may reject. The change has not been tested with the current OpenAI API.
+- The text of the documents is sent to OpenAI to compute embeddings and to generate answers.
+- The index is lost when the session ends, and every use of **Process** builds it again.
+- Answers do not cite the source file or page.
+- Scanned PDFs are not supported, because there is no optical character recognition.
+- A question sent before processing any file raises an error.
+- The quality of retrieval and answers has not been evaluated.
 
+## Authorship
 
-## License
+The application code is the work of Alejandro AO. `app.py`, `htmlTemplates.py` and the diagram are identical to the original repository, and `requirements.txt` only omits its commented optional packages. This copy adds the present documentation.
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
+The original README states that the project is released under the MIT Licence. This repository does not add a licence of its own.
