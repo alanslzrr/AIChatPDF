@@ -1,6 +1,10 @@
 # AIChatPDF
 
-Streamlit application that answers questions about several PDF files. It is a learning exercise in retrieval-augmented generation (RAG) that follows the public tutorial [Chat with Multiple PDFs](https://youtu.be/dXxQ0LR-3Hg) by Alejandro AO; the original code is in [alejandro-ao/ask-multiple-pdfs](https://github.com/alejandro-ao/ask-multiple-pdfs).
+**Ask one question to several PDF files at once.**
+
+AIChatPDF comes from the need to find information that is spread over several documents without reading them one by one. Its main value is a chat that answers from the content of the uploaded files and remembers the conversation, so that each question can build on the previous one.
+
+The application is built with Streamlit. It is a learning exercise in retrieval-augmented generation (RAG) that follows the public tutorial [Chat with Multiple PDFs](https://youtu.be/dXxQ0LR-3Hg) by Alejandro AO; the original code is in [alejandro-ao/ask-multiple-pdfs](https://github.com/alejandro-ao/ask-multiple-pdfs).
 
 **Technologies:** Python, Streamlit, LangChain, OpenAI API, FAISS, PyPDF2.
 
